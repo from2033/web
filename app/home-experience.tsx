@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const outputs = [
   { icon: "页", title: "一个核心页面原型", copy: "不是效果图，而是可以在手机和电脑上直接打开的页面。" },
@@ -29,16 +29,29 @@ export function HomeExperience() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("order") !== "1") return;
+    const timer = window.setTimeout(() => setOpen(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function startOrder() {
+    if (window.location.hostname === "web.5656ai.com") {
+      window.location.assign("https://web-5656ai.from2033.chatgpt.site/?order=1");
+      return;
+    }
+    setOpen(true);
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setError("");
     try {
-      const apiOrigin = window.location.hostname === "web.5656ai.com" ? "https://web-5656ai.from2033.chatgpt.site" : "";
-      const response = await fetch(`${apiOrigin}/api/orders`, { method: "POST", body: new FormData(event.currentTarget) });
+      const response = await fetch("/api/orders", { method: "POST", body: new FormData(event.currentTarget) });
       const result = await response.json() as { paymentUrl?: string; error?: string };
       if (!response.ok || !result.paymentUrl) throw new Error(result.error || "提交失败，请稍后重试");
-      window.location.assign(`${apiOrigin}${result.paymentUrl}`);
+      window.location.assign(result.paymentUrl);
     } catch (nextError) {
       setError(nextError instanceof Error ? nextError.message : "提交失败，请稍后重试");
       setSubmitting(false);
@@ -50,7 +63,7 @@ export function HomeExperience() {
       <header className="new-header">
         <a className="new-brand" href="#top" aria-label="5656AI 网站开发首页"><span>5656</span><b>AI</b><i />网站开发</a>
         <nav><a href="#service">体验内容</a><a href="#advantage">为什么更划算</a><a href="#steps">合作流程</a><a href="#scope">服务说明</a></nav>
-        <button type="button" onClick={() => setOpen(true)}>提交想法</button>
+        <button type="button" onClick={startOrder}>提交想法</button>
       </header>
 
       <section className="new-hero" id="top">
@@ -58,7 +71,7 @@ export function HomeExperience() {
           <div className="new-badge"><span>¥1</span> 先体验，再决定是否合作</div>
           <h1>有一个网站或系统的想法？<br /><em>先做个页面看看。</em></h1>
           <p>你只需要说清楚想解决什么问题。我们会先制作一个核心页面原型，同时整理功能、开发方案、预计工时和初步报价。</p>
-          <div className="new-actions"><button type="button" onClick={() => setOpen(true)}>1 元提交需求</button><a href="#service">看看会得到什么 <span>↓</span></a></div>
+          <div className="new-actions"><button type="button" onClick={startOrder}>1 元提交需求</button><a href="#service">看看会得到什么 <span>↓</span></a></div>
           <ul><li>不需要专业需求文档</li><li>不需要先付大额定金</li><li>满意后再继续开发</li></ul>
         </div>
 
@@ -114,7 +127,7 @@ export function HomeExperience() {
 
       <section className="faq-section"><div><span>常见问题</span><h2>付款之前，<br />你可能还想知道这些。</h2><p>我们尽量把规则提前写清楚，减少后续沟通中的误解。</p></div><div className="faq-list">{faqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}<span>＋</span></summary><p>{answer}</p></details>)}</div></section>
 
-      <section className="new-cta"><div><span>不确定这个想法值不值得做？</span><h2>先花 1 元，看见它的第一步。</h2><p>体验费可在正式项目款中抵扣。</p></div><button type="button" onClick={() => setOpen(true)}>提交我的想法 <span>→</span></button></section>
+      <section className="new-cta"><div><span>不确定这个想法值不值得做？</span><h2>先花 1 元，看见它的第一步。</h2><p>体验费可在正式项目款中抵扣。</p></div><button type="button" onClick={startOrder}>提交我的想法 <span>→</span></button></section>
 
       <footer className="new-footer"><a className="new-brand inverse" href="#top"><span>5656</span><b>AI</b><i />网站开发</a><p>网站、管理后台与业务系统的设计、开发和部署。</p><div><a href="#service">体验内容</a><a href="#advantage">我们的优势</a><a href="#scope">服务说明</a></div><small>© 2026 5656AI · web.5656ai.com</small></footer>
 

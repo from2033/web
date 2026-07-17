@@ -1,0 +1,5 @@
+**/._*
+.git
+.wrangler
+.codex-queue
+node_modules

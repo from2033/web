@@ -1,0 +1,16 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: web-5656ai
+    restart: unless-stopped
+    volumes:
+      - /opt/web-5656ai/data:/data
+      - /etc/web-5656ai/runtime.env:/run/secrets/runtime.env:ro
+    networks:
+      - deploy_default
+
+networks:
+  deploy_default:
+    external: true

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const outputs = [
   { icon: "页", title: "一个核心页面原型", copy: "不是效果图，而是可以在手机和电脑上直接打开的页面。" },
@@ -29,17 +29,7 @@ export function HomeExperience() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("order") !== "1") return;
-    const timer = window.setTimeout(() => setOpen(true), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   function startOrder() {
-    if (window.location.hostname === "web.5656ai.com") {
-      window.location.assign("https://web-5656ai.from2033.chatgpt.site/?order=1");
-      return;
-    }
     setOpen(true);
   }
 

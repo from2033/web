@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-本地使用 D1 保存订单、R2 保存客户资料和页面原型。没有配置支付中心时，订单页会显示本地预览模式，不会发生真实扣款。
+本地使用 D1 兼容存储保存订单、R2 兼容存储保存客户资料和页面原型。生产环境通过 Docker 在香港服务器持久化到 `/opt/web-5656ai/data`，不依赖 ChatGPT Sites。没有配置支付中心时，订单页会显示本地预览模式，不会发生真实扣款。
 
 ## 服务结构
 
@@ -21,5 +21,13 @@ npm run dev
 - Windows 支付中心：支付宝流水采集与原子认领。
 - 桌面 Codex：付款后领取订单，制作页面原型和开发方案。
 - 真实技术人员：审核正式需求、工时、报价，负责开发、部署与售后。
+
+## 自建部署
+
+生产容器使用 Wrangler 本地运行时承载动态 Worker，并把数据库和文件存储挂载到宿主机。运行时密钥放在服务器 `/etc/web-5656ai/runtime.env`，不进入仓库或镜像。
+
+```bash
+docker compose -f deploy/docker-compose.yml up -d --build
+```
 
 队列操作规范见 `docs/codex-queue-automation.md`。真实密钥、队列令牌、客户文件和服务器密码不得提交到仓库。

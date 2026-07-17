@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily cleanup of stale 5656AI temporary artifacts
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=5656ai-storage-cleanup.service
+
+[Install]
+WantedBy=timers.target

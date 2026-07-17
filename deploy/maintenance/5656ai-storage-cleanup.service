@@ -1,0 +1,8 @@
+[Unit]
+Description=Clean stale 5656AI temporary artifacts and unused Docker layers
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/5656ai-storage-cleanup

@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+test("contains the complete 1-yuan website-development proposition",async()=>{const [page,experience,layout,packageJson]=await Promise.all([readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/home-experience.tsx",import.meta.url),"utf8"),readFile(new URL("../app/layout.tsx",import.meta.url),"utf8"),readFile(new URL("../package.json",import.meta.url),"utf8")]);const source=`${page}\n${experience}\n${layout}`;assert.match(source,/1元把想法变成看得见的页面/);assert.match(source,/大模型负责提效/);assert.match(source,/真实技术人员负责结果/);assert.match(source,/不是“1 元做完整网站”/);assert.match(source,/创建 1 元体验订单/);assert.doesNotMatch(source,/codex-preview|SkeletonPreview/);assert.doesNotMatch(packageJson,/react-loading-skeleton/);});
+
+test("keeps persistence, payment and queue credentials server-side",async()=>{const [hosting,payment,claim,order]=await Promise.all([readFile(new URL("../.openai/hosting.json",import.meta.url),"utf8"),readFile(new URL("../lib/payment.ts",import.meta.url),"utf8"),readFile(new URL("../app/api/internal/codex-worker/claim/route.ts",import.meta.url),"utf8"),readFile(new URL("../app/api/orders/route.ts",import.meta.url),"utf8")]);assert.match(hosting,/"d1": "DB"/);assert.match(hosting,/"r2": "UPLOADS"/);assert.match(payment,/PAYMENT_APP_SECRET/);assert.match(claim,/isWorker/);assert.match(order,/UPLOADS\.put/);});
+
+test("serves generated prototypes with a restrictive sandbox",async()=>{const source=await readFile(new URL("../app/api/orders/[token]/preview/route.ts",import.meta.url),"utf8");assert.match(source,/sandbox allow-scripts/);assert.match(source,/default-src 'none'/);assert.match(source,/form-action 'none'/);assert.match(source,/x-content-type-options/);});
+
+test("requires structured plans before delivery",async()=>{const source=await readFile(new URL("../app/api/internal/codex-worker/jobs/[id]/result/route.ts",import.meta.url),"utf8");for(const field of ["summary","audience","pages","features","techPlan","milestones","hours","price","assumptions"])assert.match(source,new RegExp(field));assert.match(source,/PROPOSAL_READY/);});

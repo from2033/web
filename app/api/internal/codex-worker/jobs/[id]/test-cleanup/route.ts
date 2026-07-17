@@ -19,6 +19,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   const files = await DB.prepare("SELECT object_key FROM order_files WHERE order_id=?").bind(id).all<Pick<OrderFileRow, "object_key">>();
   const keys = files.results.map((file) => file.object_key);
   if (order.preview_key) keys.push(order.preview_key);
+  if (order.artifact_key) keys.push(order.artifact_key);
   await Promise.all(keys.map((key) => UPLOADS.delete(key)));
   await DB.prepare("DELETE FROM order_files WHERE order_id=?").bind(id).run();
   await DB.prepare("DELETE FROM orders WHERE id=?").bind(id).run();

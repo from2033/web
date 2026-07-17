@@ -1,0 +1,3 @@
+import { NextResponse } from "next/server";
+import { createEmailToken,verifyEmailToken } from "@/lib/email-auth";
+export async function GET(request:Request){const url=new URL(request.url);const origin=process.env.APP_URL||url.origin;const payload=await verifyEmailToken(url.searchParams.get("token")||"","magic");if(!payload)return NextResponse.redirect(new URL("/account?error=invalid",origin));const session=await createEmailToken(payload.email,"session",90*24*60*60);const response=NextResponse.redirect(new URL("/account",origin));response.cookies.set("web_session",session,{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:90*24*60*60});return response;}

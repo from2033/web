@@ -14,10 +14,15 @@ const prices = [
   { title: "企业展示网站", price: "¥1,999 起", copy: "包含多页面、移动端适配、内容展示和基础上线配置。" },
   { title: "管理后台 / 业务系统", price: "¥4,999 起", copy: "根据账号、数据、流程和第三方接口等实际功能拆分报价。" },
 ];
+const experienceTiers=[
+  {value:"EXPERIENCE",price:"¥1",name:"想法体验",copy:"1 个核心页面、可下载 HTML 源码、需求规划与初步报价"},
+  {value:"DEEPENED",price:"¥29",name:"深化原型",copy:"2–3 个关键页面、源码与运行说明，包含 1 次方向调整"},
+  {value:"ASSESSMENT",price:"¥99",name:"可行性方案",copy:"4–6 个关键界面、可运行原型、完整技术拆解与风险评估"},
+];
 
 const faqs = [
   ["支付 1 元后多久能看到结果？", "目标是在付款后 24 小时内交付。遇到资料较多或需求复杂的项目，我们会先联系你确认重点。"],
-  ["1 元会交付完整网站源代码吗？", "不会。1 元交付的是一个核心页面原型、需求理解、功能规划、预计工时和初步报价，正式源代码属于后续开发项目。"],
+  ["1 元交付的页面可以带走吗？", "可以。完成后可以下载本次原型的 HTML 文件和说明，自行打开、修改或部署；完整业务系统仍属于后续定制范围。"],
   ["如果原型理解错了怎么办？", "体验阶段可以补充一次关键信息。我们会根据补充内容修正需求理解，正式开发前仍会再次确认范围。"],
   ["正式开发一定要找你们吗？", "不需要。体验结果用于帮助你判断方向，你可以自由决定是否继续合作。"],
   ["为什么价格能比传统外包更低？", "优秀的大模型帮助我们减少重复沟通、基础编码和文档整理；同时由技术人员直接对接，没有销售和转包成本。"],
@@ -28,6 +33,8 @@ export function HomeExperience() {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [tier,setTier]=useState("EXPERIENCE");
+  const selectedTier=experienceTiers.find(item=>item.value===tier)!;
 
   function startOrder() {
     setOpen(true);
@@ -52,7 +59,7 @@ export function HomeExperience() {
     <main className="new-site">
       <header className="new-header">
         <a className="new-brand" href="#top" aria-label="5656AI 网站开发首页"><span>5656</span><b>AI</b><i />网站开发</a>
-        <nav><a href="#service">体验内容</a><a href="#advantage">为什么更划算</a><a href="#steps">合作流程</a><a href="#scope">服务说明</a></nav>
+        <nav><a href="#service">体验内容</a><a href="#advantage">为什么更划算</a><a href="#steps">合作流程</a><a href="#scope">服务说明</a><a href="/account">找回订单</a></nav>
         <button type="button" onClick={startOrder}>提交想法</button>
       </header>
 
@@ -77,7 +84,7 @@ export function HomeExperience() {
         </div>
       </section>
 
-      <section className="clarity-bar"><div><b>1 元购买的不是完整网站</b><span>而是一次低成本的需求验证：页面原型、功能规划、工时与初步报价。</span></div><a href="#scope">查看详细说明</a></section>
+      <section className="clarity-bar"><div><b>1 元购买的不是完整网站</b><span>而是一次低成本的需求验证；完成后页面文件和源码可以直接下载。</span></div><a href="#scope">查看详细说明</a></section>
 
       <section className="new-section" id="service">
         <div className="new-section-head"><span>体验内容</span><h2>不是只给你报个价，<br />而是先做出东西给你看。</h2><p>你可以通过实际页面判断我们有没有理解需求，也可以提前知道正式开发的大致范围。</p></div>
@@ -111,30 +118,32 @@ export function HomeExperience() {
       </section>
 
       <section className="scope-section" id="scope">
-        <div className="scope-copy"><span>服务说明</span><h2>1 元体验的边界，<br />我们提前说清楚。</h2><p>1 元是需求理解和原型体验服务费，不是完整网站或系统的开发费用。这样既能让你低成本判断方向，也能避免双方在正式合作后才发现理解不同。</p></div>
-        <div className="scope-table"><div className="scope-yes"><h3>体验中包含</h3><p>核心页面原型</p><p>需求理解报告</p><p>页面与功能清单</p><p>技术路线建议</p><p>预计工时和初步报价</p></div><div><h3>正式开发后提供</h3><p>完整前端与后台功能</p><p>数据库和业务接口</p><p>正式源代码</p><p>服务器与域名部署</p><p>验收、维护和售后</p></div></div>
+        <div className="scope-copy"><span>服务说明</span><h2>体验与正式开发的边界，<br />我们提前说清楚。</h2><p>体验费购买的是需求理解和可运行原型，不是完整网站或系统。你可以下载并带走原型源码；如果需要真实数据、后台业务、部署与长期维护，再决定是否找我们继续。</p></div>
+        <div className="scope-table"><div className="scope-yes"><h3>体验中包含</h3><p>可打开的页面原型</p><p>原型页面源码下载</p><p>需求、页面与功能清单</p><p>技术路线建议</p><p>预计工时和初步报价</p></div><div><h3>正式开发后提供</h3><p>完整前端与后台功能</p><p>数据库和业务接口</p><p>生产项目完整源代码</p><p>服务器与域名部署</p><p>验收、维护和售后</p></div></div>
       </section>
 
       <section className="faq-section"><div><span>常见问题</span><h2>付款之前，<br />你可能还想知道这些。</h2><p>我们尽量把规则提前写清楚，减少后续沟通中的误解。</p></div><div className="faq-list">{faqs.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}<span>＋</span></summary><p>{answer}</p></details>)}</div></section>
 
       <section className="new-cta"><div><span>不确定这个想法值不值得做？</span><h2>先花 1 元，看见它的第一步。</h2><p>体验费可在正式项目款中抵扣。</p></div><button type="button" onClick={startOrder}>提交我的想法 <span>→</span></button></section>
 
-      <footer className="new-footer"><a className="new-brand inverse" href="#top"><span>5656</span><b>AI</b><i />网站开发</a><p>网站、管理后台与业务系统的设计、开发和部署。</p><div><a href="#service">体验内容</a><a href="#advantage">我们的优势</a><a href="#scope">服务说明</a></div><small>© 2026 5656AI · web.5656ai.com</small></footer>
+      <footer className="new-footer"><a className="new-brand inverse" href="#top"><span>5656</span><b>AI</b><i />网站开发</a><p>网站、管理后台与业务系统的设计、开发和部署。</p><div><a href="#service">体验内容</a><a href="#advantage">我们的优势</a><a href="#scope">服务说明</a><a href="/account">找回订单</a></div><small>© 2026 5656AI · web.5656ai.com</small></footer>
 
       {open && <div className="new-modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}>
         <section className="new-order-modal" role="dialog" aria-modal="true" aria-labelledby="order-title">
           <button className="new-modal-close" type="button" onClick={() => setOpen(false)} aria-label="关闭">×</button>
-          <header><div><span>1 元需求体验</span><h2 id="order-title">说说你想做什么</h2><p>不需要使用专业术语，我们会帮你整理。</p></div><b>¥1<small>体验价</small></b></header>
+          <header><div><span>先做出来，再决定下一步</span><h2 id="order-title">说说你想做什么</h2><p>不需要使用专业术语，我们会帮你整理。</p></div><b>{selectedTier.price}<small>{selectedTier.name}</small></b></header>
           <form onSubmit={submit} className="new-idea-form">
+            <div className="tier-picker"><span>选择体验深度</span><div>{experienceTiers.map(item=><label className={tier===item.value?"active":""} key={item.value}><input type="radio" name="serviceTier" value={item.value} checked={tier===item.value} onChange={()=>setTier(item.value)}/><b>{item.price}<small>{item.name}</small></b><p>{item.copy}</p></label>)}</div></div>
             <div className="new-field-row"><label><span>怎么称呼你 *</span><input name="customerName" required maxLength={40} placeholder="你的称呼" /></label><label><span>手机号 *</span><input name="mobile" required inputMode="tel" pattern="1[0-9]{10}" maxLength={11} placeholder="用于订单沟通" /></label></div>
+            <label><span>邮箱 *</span><input name="email" type="email" required maxLength={180} autoComplete="email" placeholder="用于接收订单链接和免密找回，请确认填写正确"/><small>关闭页面也没关系：订单链接会发到邮箱，之后可凭邮箱一键登录。</small></label>
             <div className="new-field-row"><label><span>微信号</span><input name="wechat" maxLength={80} placeholder="选填" /></label><label><span>想做什么 *</span><select name="projectType" required defaultValue=""><option value="" disabled>请选择类型</option><option value="website">企业 / 品牌网站</option><option value="store">商城 / 交易网站</option><option value="admin">管理后台</option><option value="system">业务系统</option><option value="tool">在线工具</option><option value="other">其他想法</option></select></label></div>
             <label><span>详细说说你的想法 *</span><textarea name="idea" required minLength={20} maxLength={4000} rows={6} placeholder="例如：我开了一家宠物店，想让客户在线选择服务和预约时间，我可以在后台管理预约……" /></label>
             <label><span>希望有哪些功能</span><textarea name="features" maxLength={2000} rows={3} placeholder="不知道可以不填，例如：登录、预约、支付、订单管理。" /></label>
             <div className="new-field-row"><label><span>参考网站</span><input name="references" maxLength={1000} placeholder="可粘贴网址，选填" /></label><label><span>期望上线时间</span><select name="deadline" defaultValue="unsure"><option value="unsure">暂不确定</option><option value="urgent">1个月以内</option><option value="normal">1–3个月</option><option value="flexible">3个月以上</option></select></label></div>
             <label className="new-file-field"><span>补充资料</span><input name="files" type="file" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.zip" /><small>选填，最多 3 个文件，每个不超过 10MB。</small></label>
-            <label className="new-consent"><input name="accepted" type="checkbox" required /><span>我已了解 1 元交付的是核心页面原型与开发规划，不是完整网站或系统；并同意为本次服务处理所提交的信息。</span></label>
+            <label className="new-consent"><input name="accepted" type="checkbox" required /><span>我已了解体验套餐交付的是页面原型、源码与开发规划，不是完整网站或系统；并同意为订单交付和找回处理所提交的信息。</span></label>
             {error && <p className="new-form-error" role="alert">{error}</p>}
-            <button className="new-form-submit" type="submit" disabled={submitting}>{submitting ? "正在创建体验订单…" : "创建 1 元体验订单"}<span>→</span></button>
+            <button className="new-form-submit" type="submit" disabled={submitting}>{submitting ? "正在创建体验订单…" : `创建 ${selectedTier.price} ${selectedTier.name}订单`}<span>→</span></button>
           </form>
         </section>
       </div>}

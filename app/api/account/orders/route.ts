@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { cookieToken,verifyEmailToken } from "@/lib/email-auth";
+import { bindings,ensureSchema,projectLabels,tierDetails,type OrderRow } from "@/lib/order-store";
+export async function GET(request:Request){const payload=await verifyEmailToken(cookieToken(request),"session");if(!payload)return NextResponse.json({authenticated:false,orders:[]},{status:401});await ensureSchema();const rows=await bindings().DB.prepare("SELECT * FROM orders WHERE email=? ORDER BY created_at DESC LIMIT 50").bind(payload.email).all<OrderRow>();return NextResponse.json({authenticated:true,email:payload.email,orders:rows.results.map((order)=>({orderNo:order.order_no,url:`/order/${order.public_token}`,status:order.status,projectType:projectLabels[order.project_type]||order.project_type,tier:tierDetails[order.service_tier||"EXPERIENCE"].name,amountCents:order.amount_cents,createdAt:order.created_at}))});}

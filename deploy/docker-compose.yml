@@ -10,6 +10,24 @@ services:
       - /etc/web-5656ai/runtime.env:/run/secrets/runtime.env:ro
     networks:
       - deploy_default
+    depends_on:
+      mail:
+        condition: service_healthy
+
+  mail:
+    build:
+      context: ./mail-relay
+    container_name: web-5656ai-mail
+    restart: unless-stopped
+    env_file:
+      - /etc/web-5656ai/mail.env
+    networks:
+      - deploy_default
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
 
 networks:
   deploy_default:

@@ -1,6 +1,12 @@
 # 5656AI 网站原型队列
 
-桌面 Codex 自动任务每次最多领取一单。主聊天先运行：
+在 Codex App 中建立返回同一聊天的 heartbeat 自动任务，每分钟唤醒一次，工作目录选择 `/Users/dcw/Desktop/projects/web`。主聊天只负责轮询和分派；有订单时优先创建独立任务窗口制作，避免不同客户订单上下文混在一起。
+
+任务提示词使用：
+
+> 这是 5656AI 网站原型订单的常驻拉单主聊天。进入 /Users/dcw/Desktop/projects/web，第一步直接运行 node scripts/codex-queue.mjs watch 10 50，不要先读取任何文件、附件或自动任务记忆；输出 NO_JOB 就立即结束本轮。只有领取到订单后，才读取 docs/codex-queue-automation.md、job.json 和 input/，并优先创建一个独立任务窗口处理该订单；若当前客户端不支持创建任务窗口，则在本聊天中继续处理。严格按文档执行且每次最多一单；禁止读取、输出或写入任何 API Key、令牌和密码。
+
+桌面 Codex 自动任务每次最多领取一单。第一项操作必须是运行：
 
 ```bash
 node scripts/codex-queue.mjs watch 10 50

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./redesign.css";
+import "./order-redesign.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://web.5656ai.com"),

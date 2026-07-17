@@ -39,9 +39,14 @@ export function ensureSchema() {
       object_key TEXT NOT NULL UNIQUE, original_name TEXT NOT NULL, content_type TEXT NOT NULL, size_bytes INTEGER NOT NULL,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )`),
+    DB.prepare(`CREATE TABLE IF NOT EXISTS order_feedback (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`),
     DB.prepare("CREATE INDEX IF NOT EXISTS orders_status_created_idx ON orders(status, created_at)"),
     DB.prepare("CREATE INDEX IF NOT EXISTS orders_job_stage_created_idx ON orders(job_stage, created_at)"),
     DB.prepare("CREATE INDEX IF NOT EXISTS order_files_order_idx ON order_files(order_id)"),
+    DB.prepare("CREATE INDEX IF NOT EXISTS order_feedback_order_idx ON order_feedback(order_id)"),
   ]).then(() => undefined).catch((error) => { ready = null; throw error; });
   return ready;
 }

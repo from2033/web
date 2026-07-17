@@ -46,3 +46,10 @@ export const orderFiles = sqliteTable("order_files", {
   sizeBytes: integer("size_bytes").notNull(),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (table) => [index("order_files_order_idx").on(table.orderId)]);
+
+export const orderFeedback = sqliteTable("order_feedback", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  orderId: integer("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  message: text("message").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("order_feedback_order_idx").on(table.orderId)]);

@@ -1,0 +1,13 @@
+{
+  "name": "web-5656ai-asr-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test server.test.mjs"
+  },
+  "dependencies": {
+    "@alicloud/pop-core": "^1.8.0",
+    "ws": "^8.18.3"
+  }
+}

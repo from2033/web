@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web SEO 文章制作"
+  short_description: "按百度搜索标准生成、审核并发布 Web 项目专业文章"
+  default_prompt: "使用 $generate-5656ai-seo-article 生成并审核一篇 Web 项目 SEO 文章。"

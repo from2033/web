@@ -1,22 +1,60 @@
 services:
-  web:
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile
-    container_name: web-5656ai
+  postgres:
+    image: postgres:17-alpine
+    container_name: web-5656ai-postgres
+    restart: unless-stopped
+    env_file:
+      - /etc/web-5656ai/postgres.env
+    volumes:
+      - web-postgres-data:/var/lib/postgresql/data
+    networks:
+      - deploy_default
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U web5656ai -d web5656ai"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web-blue:
+    image: ${WEB_BLUE_IMAGE:-web-5656ai-app:bootstrap}
+    container_name: web-5656ai-blue
     restart: unless-stopped
     volumes:
-      - /opt/web-5656ai/data:/data
       - /etc/web-5656ai/runtime.env:/run/secrets/runtime.env:ro
     networks:
       - deploy_default
     depends_on:
+      postgres:
+        condition: service_healthy
       mail:
         condition: service_healthy
 
+  web-green:
+    image: ${WEB_GREEN_IMAGE:-web-5656ai-app:bootstrap}
+    container_name: web-5656ai-green
+    restart: unless-stopped
+    profiles: ["standby"]
+    volumes:
+      - /etc/web-5656ai/runtime.env:/run/secrets/runtime.env:ro
+    networks:
+      - deploy_default
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mail:
+        condition: service_healthy
+
+  router:
+    image: nginx:1.27-alpine
+    container_name: web-5656ai-router
+    restart: unless-stopped
+    volumes:
+      - /opt/web-5656ai/router:/etc/nginx/conf.d:ro
+    networks:
+      - deploy_default
+
   mail:
-    build:
-      context: ./mail-relay
+    image: ${WEB_MAIL_IMAGE:?Set WEB_MAIL_IMAGE to a prebuilt registry image}
     container_name: web-5656ai-mail
     restart: unless-stopped
     env_file:
@@ -29,6 +67,25 @@ services:
       timeout: 3s
       retries: 5
 
+  asr:
+    image: ${WEB_ASR_IMAGE:?Set WEB_ASR_IMAGE to a prebuilt registry image}
+    container_name: web-5656ai-asr
+    restart: unless-stopped
+    env_file:
+      - /etc/web-5656ai/asr.env
+    networks:
+      - deploy_default
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
 networks:
   deploy_default:
     external: true
+
+volumes:
+  web-postgres-data:
+    external: true
+    name: web-5656ai-postgres-data

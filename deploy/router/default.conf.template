@@ -1,0 +1,65 @@
+upstream web_5656ai_backend {
+  server __UPSTREAM__:3000;
+  keepalive 32;
+}
+
+server {
+  listen 3000;
+  server_name _;
+  client_max_body_size 12m;
+
+  location = /api/asr {
+    proxy_pass http://web-5656ai-asr:3002/asr;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 130s;
+    proxy_send_timeout 130s;
+  }
+
+  location = /studio {
+    add_header X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" always;
+    return 404;
+  }
+
+  location ^~ /studio/ {
+    add_header X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" always;
+    return 404;
+  }
+
+  location ^~ /sniper {
+    rewrite ^/sniper$ /studio/sniper break;
+    rewrite ^/sniper/(.*)$ /studio/sniper/$1 break;
+    proxy_pass http://web_5656ai_backend;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+    add_header X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" always;
+    add_header Cache-Control "private, no-store" always;
+  }
+
+  location / {
+    proxy_pass http://web_5656ai_backend;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Connection "";
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+  }
+}

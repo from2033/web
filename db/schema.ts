@@ -3,6 +3,14 @@ import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqli
 
 export const orders = sqliteTable("orders", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  parentOrderId: integer("parent_order_id"),
+  isShowcase: integer("is_showcase").notNull().default(0),
+  showcasePublished: integer("showcase_published").notNull().default(0),
+  showcaseSlug: text("showcase_slug"),
+  showcaseTitle: text("showcase_title"),
+  showcaseCategory: text("showcase_category"),
+  showcaseSummary: text("showcase_summary"),
+  showcasePriority: integer("showcase_priority").notNull().default(0),
   orderNo: text("order_no").notNull().unique(),
   publicToken: text("public_token").notNull().unique(),
   status: text("status").notNull().default("PENDING"),
@@ -26,6 +34,8 @@ export const orders = sqliteTable("orders", {
   previewKey: text("preview_key"),
   proposalJson: text("proposal_json"),
   decision: text("decision"),
+  contactMobile: text("contact_mobile"),
+  contactRequestedAt: text("contact_requested_at"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   expiresAt: text("expires_at").notNull(),
   paidAt: text("paid_at"),
